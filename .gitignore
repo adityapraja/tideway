@@ -44,5 +44,9 @@ infra/data/
 .DS_Store
 Thumbs.db
 
-# Local-only documentation (kept off GitHub)
-docs/
+# Local-only documentation (keep only core docs on GitHub)
+docs/*
+!docs/ARD.md
+!docs/DESIGN.md
+!docs/TODO.md
+!docs/PRD.md
