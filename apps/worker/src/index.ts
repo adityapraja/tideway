@@ -1,8 +1,22 @@
-import { ALLOWED_TRANSITIONS, DEPLOYMENT_STATUSES } from "@tideway/shared";
+import { createLogger } from "@tideway/shared";
 
-console.log("[worker] statuses:", DEPLOYMENT_STATUSES);
-console.log("[worker] terminal (no transitions):",
-  Object.entries(ALLOWED_TRANSITIONS)
-    .filter(([, next]) => next.length === 0)
-    .map(([status]) => status)
-);
+const logger = createLogger("worker");
+
+logger.info("worker started");
+
+// Placeholder keep-alive loop until BullMQ queue consumption is added in Phase 3.
+const keepAlive = setInterval(() => {}, 60_000);
+
+let shuttingDown = false;
+const shutdown = (signal: string): void => {
+  if (shuttingDown) return;
+  shuttingDown = true;
+
+  logger.info("shutting down worker", { signal });
+  clearInterval(keepAlive);
+  logger.info("worker stopped");
+  process.exit(0);
+};
+
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));

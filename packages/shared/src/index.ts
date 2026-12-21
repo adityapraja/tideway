@@ -5,3 +5,6 @@ export {
 } from "./constants.js";
 
 export type { DeploymentStatus } from "./constants.js";
+
+export { createLogger } from "./logger.js";
+export type { Logger, LogEntry, LogLevel } from "./logger.js";

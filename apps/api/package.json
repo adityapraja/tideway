@@ -8,6 +8,12 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@tideway/shared": "workspace:*"
+    "@tideway/shared": "workspace:*",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12"
   }
 }
