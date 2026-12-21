@@ -61,10 +61,16 @@ Boundary rule: apps may import from `packages/shared`, never from each other.
 
 ## Commands (fill in as the repo develops)
 ```
-start stack:    <compose up command>
-run tests:      <test command>
-lint:           <lint command>
-migrate:        <migration command>
+start stack:    docker compose --env-file .env -f infra/docker-compose.yml up -d
+stop stack:     docker compose -f infra/docker-compose.yml down
+install:        pnpm install --frozen-lockfile
+build:          pnpm build
+typecheck:      pnpm typecheck
+run tests:      pnpm test
+lint:           pnpm lint
+format check:   pnpm format:check
+full check:     pnpm check
+migrate:        <migration command — added in Phase 1>
 ```
 
 ## Definition of done
