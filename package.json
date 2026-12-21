@@ -1,8 +1,11 @@
 {
   "name": "tideway",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ]
+  "scripts": {
+    "build:shared": "pnpm --filter @tideway/shared build",
+    "build": "pnpm -r build"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
 }
