@@ -10,3 +10,7 @@ Ideas and alternatives intentionally deferred from v1 to keep the core platform 
 
 ## Routing & Domains
 - [ ] **Custom domains & automated TLS:** Support user-owned domains with Let's Encrypt certificates instead of wildcard DNS (`nip.io`).
+
+## Security & Isolation
+- [ ] **Stronger kernel isolation (gVisor / Firecracker):** Run user containers with a sandboxed user-space kernel or microVM to close the shared-host-kernel gap noted in ADR-009.
+- [ ] **Isolated build environment:** Run `docker build` inside a dedicated builder (e.g., DinD or rootless BuildKit) rather than the main Docker engine.

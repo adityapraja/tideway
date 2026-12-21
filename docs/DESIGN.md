@@ -1,6 +1,6 @@
 # DESIGN.md — Tideway Contract
 
-Status: Draft v1 (in progress)
+Status: Draft v1 (complete — routing labels placeholder finalized in Step 8)
 
 This document locks in the concrete contracts shared by `apps/dashboard`, `apps/api`, `apps/worker`, `packages/shared`, and `infra/`. Changing a contract here requires updating affected apps and checking `docs/ARD.md` for ADR conflicts.
 
@@ -64,3 +64,69 @@ All status changes go exclusively through the shared `transition(id, from, to)` 
 - **Single-live invariant:** At most one deployment per project is `live` at any time. Swapping `old: live -> superseded` and `new: deploying -> live` happens atomically in one transaction.
 - **Forward-only:** Preserves immutable history and prevents races between worker, cancel, and rollback actions.
 - **Rollback rule:** Rollback always creates a **new** deployment row (`type: rollback`) reusing the target deployment's stored `image_tag`, skipping clone/build (`queued -> deploying -> live`). It never revives a `superseded` row.
+
+---
+
+## 5. Isolation Baseline
+
+Every **user container** must satisfy all of these restrictions (Hard Rule #2, ADR-009):
+
+- **Memory limit:** `256 MB` hard cap (swap disabled or matched to prevent disk thrashing).
+- **CPU limit:** `0.5` vCPU per container.
+- **PID limit:** `100` max processes (prevents fork bombs).
+- **Non-root user:** runs as an unprivileged UID/GID (never UID `0`).
+- **Dropped capabilities:** drop `ALL` Linux capabilities.
+- **No new privileges:** `no-new-privileges:true` (blocks privilege escalation via setuid binaries).
+- **Read-only root filesystem:** `read_only: true` with a small writable `tmpfs` at `/tmp` (`64 MB`, `noexec`). *(Exact Docker Engine API option names verified against official docs in Phase 6.)*
+- **Network isolation:** attached **only** to the dedicated runtime network (`tideway-runtime`). No route to the platform network holding Postgres, Redis, API, or Worker.
+- **Forbidden always:** no Docker socket mount (`/var/run/docker.sock`), no host volume mounts, no `--privileged`, no host network (`--network host`).
+- **Verification:** Phase 6 includes negative tests (attack suite) proving a user container cannot fork-bomb, exhaust memory, or reach Postgres/Redis.
+
+---
+
+## 6. Naming Conventions
+
+All resources are prefixed with `tideway` so cleanup jobs never touch unrelated Docker/Redis state.
+
+- **Docker image tag:** `tideway/<slug>:<deploymentId>` (never `:latest`, so previous images remain intact for rollback).
+- **Docker container name:** `tideway-<slug>-<deploymentId>` (unique per deployment so old and new containers can coexist during blue/green swaps).
+- **Docker networks:**
+  - `tideway-platform` (internal: dashboard, API, worker, Postgres, Redis).
+  - `tideway-runtime` (isolated: Traefik + user containers only).
+- **Redis keys & queue:**
+  - Log history list: `tideway:logs:<deploymentId>`
+  - Log live pub/sub channel: `tideway:logs:<deploymentId>:channel`
+  - BullMQ queue name: `tideway-builds`
+- **Build workspace directory:** `/tmp/tideway-builds/<deploymentId>` (always removed in a `finally` cleanup path).
+- **Database & TypeScript:** `snake_case` in Postgres, `camelCase` in TypeScript, exact lowercase status strings from Section 4.
+
+---
+
+## 7. Routing Labels *(Placeholder — finalized in Step 8)*
+
+Exact Traefik label keys will be filled in **Step 8** after picking the Traefik version and verifying syntax against the official docs (`doc.traefik.io/traefik/providers/docker/`). No config keys are guessed here.
+
+Each user container's label set will express:
+1. Enable Traefik routing explicitly for this container (opt-in; platform containers ignored by default).
+2. Route via the `tideway-runtime` Docker network.
+3. Match incoming HTTP requests by hostname (`<slug>.<base-domain>`).
+4. Forward matched traffic to internal container port `3000` (per Section 1).
+5. Include Tideway ownership metadata: `tideway.managed=true`, `tideway.project=<slug>`, `tideway.deployment=<deploymentId>`.
+
+---
+
+## 8. Out of Scope (v1)
+
+Explicitly **not** built in v1 (tracked in `docs/TODO.md` or future work):
+
+- Kubernetes or multi-node scheduling (single-host Docker only, ADR-002).
+- Custom domains and automated Let's Encrypt TLS (wildcard DNS per ADR-013).
+- Paid billing, subscriptions, or usage metering.
+- Teams, organizations, or fine-grained RBAC.
+- Serverless functions or edge runtimes.
+- Databases-as-a-service (DBaaS) for user apps.
+- Non-Docker build systems (Nixpacks / auto-generated Dockerfiles).
+- Configurable per-project port or health-check path.
+- Preview deployments per pull request / branch.
+- Stronger kernel isolation (gVisor / Firecracker) and isolated DinD builders.
+- Automated encryption-key rotation (documented in ADR-010, deferred).
