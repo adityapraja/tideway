@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js"
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "test": "node --test dist/*.test.js"
   },
   "dependencies": {
     "@tideway/shared": "workspace:*"

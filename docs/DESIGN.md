@@ -1,6 +1,6 @@
 # DESIGN.md — Tideway Contract
 
-Status: Draft v1 (complete — routing labels placeholder finalized in Step 8)
+Status: v1 (complete)
 
 This document locks in the concrete contracts shared by `apps/dashboard`, `apps/api`, `apps/worker`, `packages/shared`, and `infra/`. Changing a contract here requires updating affected apps and checking `docs/ARD.md` for ADR conflicts.
 
@@ -102,16 +102,25 @@ All resources are prefixed with `tideway` so cleanup jobs never touch unrelated 
 
 ---
 
-## 7. Routing Labels *(Placeholder — finalized in Step 8)*
+## 7. Routing Labels (Traefik v3.8)
 
-Exact Traefik label keys will be filled in **Step 8** after picking the Traefik version and verifying syntax against the official docs (`doc.traefik.io/traefik/providers/docker/`). No config keys are guessed here.
+Verified manually against Traefik `v3.8` in Step 8 (`doc.traefik.io/traefik/providers/docker/`).
 
-Each user container's label set will express:
-1. Enable Traefik routing explicitly for this container (opt-in; platform containers ignored by default).
-2. Route via the `tideway-runtime` Docker network.
-3. Match incoming HTTP requests by hostname (`<slug>.<base-domain>`).
-4. Forward matched traffic to internal container port `3000` (per Section 1).
-5. Include Tideway ownership metadata: `tideway.managed=true`, `tideway.project=<slug>`, `tideway.deployment=<deploymentId>`.
+Every user container attaches to `tideway-runtime` and carries these labels (replace `<slug>`, `<base-domain>`, `<deploymentId>`):
+
+```text
+traefik.enable=true
+traefik.docker.network=tideway-runtime
+traefik.http.routers.<slug>.rule=Host(`<slug>.<base-domain>`)
+traefik.http.routers.<slug>.entrypoints=web
+traefik.http.services.<slug>.loadbalancer.server.port=3000
+tideway.managed=true
+tideway.project=<slug>
+tideway.deployment=<deploymentId>
+```
+
+- **Why `<slug>` as the router/service name:** When a new deployment starts alongside the old one during a blue/green swap (ADR-008), Traefik load-balances round-robin across both healthy containers with zero dropped requests. Once the old container drains and stops, its backend is removed automatically.
+- **Safety note:** Only attach `traefik.enable=true` to containers ready to serve traffic (or health-check before exposing/swapping so a broken container never receives 50% of requests).
 
 ---
 
