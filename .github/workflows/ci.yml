@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  # Least privilege: CI only needs to read repository files.
+  contents: read
+
+jobs:
+  check:
+    name: Lint, Typecheck, Build, Test & Compose Check
+    runs-on: ubuntu-latest
+
+    steps:
+      # Verify latest action versions on GitHub Marketplace before relying on them:
+      # - https://github.com/marketplace/actions/checkout
+      # - https://github.com/marketplace/actions/setup-pnpm
+      # - https://github.com/marketplace/actions/setup-node-js-environment
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        # Reads "packageManager" from root package.json automatically.
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js (with pnpm dependency caching)
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        # --frozen-lockfile fails if package.json and pnpm-lock.yaml disagree.
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint (includes app boundary rules)
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build all packages
+        run: pnpm build
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Validate Docker Compose file parses
+        # Uses .env.example (no real secrets!) so CI also verifies every required var is documented.
+        run: docker compose --env-file .env.example -f infra/docker-compose.yml config --quiet
