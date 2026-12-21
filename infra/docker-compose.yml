@@ -1,0 +1,79 @@
+services:
+  postgres:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      # Read from root .env (pass with: docker compose --env-file ../.env -f infra/docker-compose.yml up -d).
+      # The ":?" syntax fails fast if any variable is missing or empty.
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+    ports:
+      # Bound to 127.0.0.1 so only your local machine can reach it, not the wider LAN.
+      # If host port 5432 is busy, change the LEFT side only, e.g., "127.0.0.1:5433:5432".
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Postgres 18+ mounts at /var/lib/postgresql (not /var/lib/postgresql/data).
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      # Platform network ONLY — user containers on tideway-runtime cannot reach Postgres (ADR-009).
+      - tideway-platform
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    ports:
+      # If host port 6379 is busy, change the LEFT side only, e.g., "127.0.0.1:6380:6379".
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks:
+      # Platform network ONLY — user containers on tideway-runtime cannot reach Redis (ADR-009).
+      - tideway-platform
+
+  traefik:
+    image: traefik:v3.8
+    restart: unless-stopped
+    command:
+      # Opt-in routing only: containers are ignored unless they carry traefik.enable=true.
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=tideway-runtime"
+      # Listen for plain HTTP on port 80 (HTTPS/tunnel decision in Phase 9).
+      - "--entrypoints.web.address=:80"
+      # Verify exact flag names for your installed Traefik version at:
+      # https://doc.traefik.io/traefik/providers/docker/
+      # https://doc.traefik.io/traefik/routing/entrypoints/
+    ports:
+      # If host port 80 is busy, change the LEFT side only, e.g., "8080:80".
+      - "80:80"
+    volumes:
+      # SECURITY (ADR-003): The Docker socket grants near-root control over the host engine.
+      # Traefik needs it to watch container labels and auto-configure routes.
+      # We mount it READ-ONLY (:ro) so Traefik cannot start/stop/delete containers,
+      # and we keep Traefik minimal with no untrusted user code running inside it.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      # Apps/runtime network ONLY — user containers live here and are routed by Traefik.
+      - tideway-runtime
+
+volumes:
+  postgres_data:
+
+networks:
+  # Trusted internal services: Postgres, Redis, and later API + Worker.
+  tideway-platform:
+    name: tideway-platform
+  # Untrusted user containers + Traefik ONLY (no route to Postgres or Redis).
+  tideway-runtime:
+    name: tideway-runtime
