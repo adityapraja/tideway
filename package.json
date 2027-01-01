@@ -14,7 +14,8 @@
     "check": "pnpm lint && pnpm build:shared &&pnpm typecheck && pnpm build && pnpm test",
     "migrate:up": "node --env-file=.env infra/migrations/migrate.mjs up",
     "migrate:down": "node --env-file=.env infra/migrations/migrate.mjs down",
-    "migrate:status": "node --env-file=.env infra/migrations/migrate.mjs status"
+    "migrate:status": "node --env-file=.env infra/migrations/migrate.mjs status",
+    "seed": "node --env-file=.env infra/seed.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
