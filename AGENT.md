@@ -70,7 +70,7 @@ run tests:      pnpm test
 lint:           pnpm lint
 format check:   pnpm format:check
 full check:     pnpm check
-migrate:        <migration command — added in Phase 1>
+migrate:        pnpm migrate:up   (also: pnpm migrate:down, pnpm migrate:status)
 ```
 
 ## Definition of done

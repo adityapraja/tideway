@@ -10,7 +10,10 @@
     "test": "pnpm -r test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm lint && pnpm build:shared &&pnpm typecheck && pnpm build && pnpm test"
+    "check": "pnpm lint && pnpm build:shared &&pnpm typecheck && pnpm build && pnpm test",
+    "migrate:up": "node --env-file=.env infra/migrations/migrate.mjs up",
+    "migrate:down": "node --env-file=.env infra/migrations/migrate.mjs down",
+    "migrate:status": "node --env-file=.env infra/migrations/migrate.mjs status"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -19,5 +22,8 @@
     "prettier": "^3.10.3",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.76.0"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }
