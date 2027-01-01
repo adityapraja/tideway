@@ -11,3 +11,20 @@ export type { Logger, LogEntry, LogLevel } from "./logger.js";
 
 export { createDatabaseClient, checkDatabaseHealth } from "./db.js";
 export type { DatabaseClient, DatabasePoolConfig } from "./db.js";
+
+export { canTransition } from "./state-machine.js";
+export type {
+  TransitionResult,
+  TransitionDenialCode,
+} from "./state-machine.js";
+
+export { applyTransition, promoteToLive } from "./deployments.js";
+export type {
+  DeploymentRow,
+  DeploymentTransitionEvent,
+  TransitionEventHook,
+  TransitionOutcome,
+  PromoteToLiveOutcome,
+  ApplyTransitionInput,
+  PromoteToLiveInput,
+} from "./deployments.js";

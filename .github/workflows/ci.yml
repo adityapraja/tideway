@@ -15,6 +15,23 @@ jobs:
     name: Lint, Typecheck, Build, Test & Compose Check
     runs-on: ubuntu-latest
 
+    # Verify Postgres service container syntax in the official docs:
+    # https://docs.github.com/en/actions/using-containerized-services/creating-postgresql-service-containers
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: tideway_test
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: tideway_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tideway_test -d tideway_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       # Verify latest action versions on GitHub Marketplace before relying on them:
       # - https://github.com/marketplace/actions/checkout
@@ -50,8 +67,18 @@ jobs:
       - name: Build all packages
         run: pnpm build
 
-      - name: Run tests
+      - name: Run unit tests
         run: pnpm test
+
+      - name: Run migrations on test database
+        env:
+          DATABASE_URL: postgresql://tideway_test:test_password@localhost:5432/tideway_test
+        run: node infra/migrations/migrate.mjs up
+
+      - name: Run real-Postgres integration tests
+        env:
+          TEST_DATABASE_URL: postgresql://tideway_test:test_password@localhost:5432/tideway_test
+        run: pnpm test:integration
 
       - name: Validate Docker Compose file parses
         # Uses .env.example (no real secrets!) so CI also verifies every required var is documented.

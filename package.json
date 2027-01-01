@@ -8,6 +8,7 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "test": "pnpm -r test",
+    "test:integration": "pnpm build:shared && pnpm --filter @tideway/shared test:integration",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm build:shared &&pnpm typecheck && pnpm build && pnpm test",

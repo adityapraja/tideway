@@ -14,7 +14,8 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "node --test dist/*.test.js"
+    "test": "node --test dist/constants.test.js dist/state-machine.test.js",
+    "test:integration": "node --test dist/*.integration.test.js"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
