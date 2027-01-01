@@ -14,8 +14,8 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "node --test dist/constants.test.js dist/state-machine.test.js",
-    "test:integration": "node --test dist/*.integration.test.js"
+    "test": "node --test dist/constants.test.js dist/state-machine.test.js dist/validation.test.js",
+    "test:integration": "node --test --test-concurrency=1 dist/*.integration.test.js"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

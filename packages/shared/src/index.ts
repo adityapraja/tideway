@@ -28,3 +28,30 @@ export type {
   ApplyTransitionInput,
   PromoteToLiveInput,
 } from "./deployments.js";
+
+export { validateSlug, validateRepoUrl } from "./validation.js";
+export type {
+  SlugErrorCode,
+  SlugValidationResult,
+  RepoUrlErrorCode,
+  RepoUrlValidationResult,
+} from "./validation.js";
+
+export {
+  createProject,
+  getProjectById,
+  getProjectBySlug,
+  disableProject,
+  createQueuedDeployment,
+  listDeploymentsForProject,
+  recordWebhookDelivery,
+} from "./repositories.js";
+export type {
+  ProjectRow,
+  CreateProjectInput,
+  CreateProjectOutcome,
+  DisableProjectOutcome,
+  CreateQueuedDeploymentInput,
+  RecordWebhookDeliveryInput,
+  RecordWebhookDeliveryOutcome,
+} from "./repositories.js";
