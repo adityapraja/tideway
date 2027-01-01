@@ -15,6 +15,17 @@ export default [
   js.configs.recommended,
   ...tseslint.configs.recommended,
 
+  // Node.js globals for plain ESM scripts under infra/ (e.g., migrate.mjs).
+  {
+    files: ["infra/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        console: "readonly",
+        process: "readonly",
+      },
+    },
+  },
+
   // Boundary rule (ADR-001): apps may import from @tideway/shared, NEVER from each other.
   {
     files: ["apps/api/**/*.{ts,tsx,js,mjs}"],

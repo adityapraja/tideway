@@ -96,7 +96,9 @@ async function run() {
           console.log(`Applied: ${file}`);
         } catch (err) {
           await client.query("ROLLBACK");
-          throw new Error(`Failed applying ${file}: ${err.message}`);
+          throw new Error(`Failed applying ${file}: ${err.message}`, {
+            cause: err,
+          });
         }
       }
       return;
@@ -122,7 +124,9 @@ async function run() {
         console.log(`Rolled back: ${latest}`);
       } catch (err) {
         await client.query("ROLLBACK");
-        throw new Error(`Failed rolling back ${latest}: ${err.message}`);
+        throw new Error(`Failed rolling back ${latest}: ${err.message}`, {
+          cause: err,
+        });
       }
     }
   } finally {
