@@ -81,7 +81,7 @@ docs/            PRD, ARD, DESIGN, TODO
 ## Phase Checklist
 
 - [x] **Phase 0:** Contract, monorepo layout, skeleton apps, `.env.example`, Compose stack, Traefik routing experiment, guardrails, CI
-- [ ] **Phase 1:** Data model, migrations, and shared state machine
+- [x] **Phase 1:** Data model, migrations, and shared state machine
 - [ ] **Phase 2:** API, GitHub OAuth, project CRUD, and webhook receiver
 - [ ] **Phase 3:** Worker build/deploy pipeline and crash recovery
 - [ ] **Phase 4:** Traefik routing, zero-downtime swaps, and rollback

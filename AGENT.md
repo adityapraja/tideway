@@ -61,16 +61,19 @@ Boundary rule: apps may import from `packages/shared`, never from each other.
 
 ## Commands (fill in as the repo develops)
 ```
-start stack:    docker compose --env-file .env -f infra/docker-compose.yml up -d
-stop stack:     docker compose -f infra/docker-compose.yml down
-install:        pnpm install --frozen-lockfile
-build:          pnpm build
-typecheck:      pnpm typecheck
-run tests:      pnpm test
-lint:           pnpm lint
-format check:   pnpm format:check
-full check:     pnpm check
-migrate:        pnpm migrate:up   (also: pnpm migrate:down, pnpm migrate:status)
+start stack:        docker compose --env-file .env -f infra/docker-compose.yml up -d
+stop stack:         docker compose -f infra/docker-compose.yml down
+install:            pnpm install --frozen-lockfile
+build:              pnpm build
+build shared:       pnpm build:shared
+typecheck:          pnpm typecheck
+run unit tests:     pnpm test
+integration tests:  TEST_DATABASE_URL="postgresql://tideway:change_me_local_only@localhost:5432/tideway_test" pnpm test:integration
+lint:               pnpm lint
+format check:       pnpm format:check
+full check:         pnpm check
+migrate:            pnpm migrate:up   (also: pnpm migrate:down, pnpm migrate:status)
+seed dev DB:        pnpm seed   (local dev DB only; refuses prod/test)
 ```
 
 ## Definition of done

@@ -99,12 +99,12 @@ Trust zones:
 
 ## 3. Data Model (logical)
 
-- **users:** id, github_id, handle, role, disabled flag
-- **projects:** id, owner, name, slug (unique), repo_url, branch, disabled flag, retention_count
-- **env_vars:** project, key, encrypted_value, updated_at
-- **deployments:** id, project, commit_sha, branch, status, image_tag, container_id, failure_reason, ai_explanation, timestamps (queued, started, finished)
-- **webhook_deliveries:** delivery_id (unique), received_at
-- **log_archive:** deployment, content, line_count
+- **users:** id, github_id (unique), handle, role, disabled, created_at, updated_at
+- **projects:** id, owner_id (FK users, RESTRICT), name, slug (unique, immutable), repo_url, branch, disabled, retention_count (default 5), created_at, updated_at
+- **env_vars:** id, project_id (FK projects, CASCADE), key, encrypted_value, created_at, updated_at (`UNIQUE(project_id, key)`)
+- **deployments:** id, project_id (FK projects, RESTRICT), commit_sha, branch, type (`deploy` | `rollback`), rollback_from_id (nullable self-FK, SET NULL), status (7-value CHECK), image_tag, container_id, failure_reason, ai_explanation, timestamps (queued_at, started_at, finished_at)
+- **webhook_deliveries:** delivery_id (PK), project_id (nullable FK projects, SET NULL), received_at *(v1 uses global `GITHUB_WEBHOOK_SECRET` env var)*
+- **log_archive:** deployment_id (PK + FK deployments, CASCADE), content, line_count, archived_at
 
 Invariants:
 - At most one deployment per project is `live`.

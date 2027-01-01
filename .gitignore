@@ -50,3 +50,4 @@ docs/*
 !docs/DESIGN.md
 !docs/TODO.md
 !docs/PRD.md
+!docs/ARCHITECTURE.md
